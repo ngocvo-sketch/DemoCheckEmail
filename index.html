@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm Tra Định Dạng Email</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card" aria-labelledby="page-title">
+      <div class="card-header">
+        <span class="badge">Mini Web Project</span>
+        <h1 id="page-title">Kiểm Tra Định Dạng Email</h1>
+        <p class="subtitle">
+          Nhập địa chỉ email để kiểm tra cú pháp, tên miền và gợi ý lỗi phổ biến theo thời gian thực.
+        </p>
+      </div>
+
+      <form id="email-form" class="email-form" novalidate>
+        <label for="email-input" class="form-label">Địa chỉ email</label>
+        <div class="input-group">
+          <input
+            type="email"
+            id="email-input"
+            name="email"
+            class="form-input"
+            placeholder="ví dụ: nguyenvana@gmail.com"
+            autocomplete="email"
+            spellcheck="false"
+            aria-describedby="email-feedback"
+          />
+          <button type="button" id="clear-btn" class="btn btn-ghost" title="Xóa nội dung">
+            Xóa
+          </button>
+          <button type="submit" id="submit-btn" class="btn btn-primary">
+            Kiểm tra
+          </button>
+        </div>
+
+        <div id="email-feedback" class="feedback neutral" role="status" aria-live="polite">
+          <span class="feedback-icon">●</span>
+          <span class="feedback-text">Hãy nhập một địa chỉ email để bắt đầu kiểm tra.</span>
+        </div>
+
+        <ul id="checklist" class="checklist">
+          <li data-rule="hasAt">Có đúng một ký tự <code>@</code></li>
+          <li data-rule="hasLocal">Có phần tên trước <code>@</code> hợp lệ</li>
+          <li data-rule="hasDomain">Có tên miền sau <code>@</code> và dấu chấm <code>.</code></li>
+          <li data-rule="validTld">Phần đuôi tên miền (TLD) từ 2 ký tự trở lên</li>
+        </ul>
+      </form>
+
+      <div class="samples-section">
+        <span class="section-title">Thử nhanh các mẫu:</span>
+        <div class="sample-chips" id="sample-chips"></div>
+      </div>
+
+      <div class="history-section">
+        <div class="history-header">
+          <span class="section-title">Lịch sử kiểm tra</span>
+          <button type="button" id="clear-history-btn" class="link-btn">Xóa lịch sử</button>
+        </div>
+        <ul id="history-list" class="history-list">
+          <li class="history-empty">Chưa có email nào được kiểm tra.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
