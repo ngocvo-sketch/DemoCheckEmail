@@ -1,0 +1,61 @@
+name: Playwright Test Branches
+
+on:
+  push:
+    branches:
+      - "test/**"
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: pw-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact SHA
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        env:
+          BASE_URL: ${{ vars.TEST_BASE_URL }}
+          TEST_USER: ${{ secrets.TEST_USER }}
+          TEST_PASS: ${{ secrets.TEST_PASS }}
+        run: npx playwright test --reporter=list,json
+        continue-on-error: true
+        id: pw_run
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.sha }}
+          path: |
+            test-results/
+            playwright-report/
+            report.json
+          retention-days: 7
+
+      - name: Fail if tests failed
+        if: steps.pw_run.outcome == 'failure'
+        run: exit 1
