@@ -15,17 +15,8 @@ export const COMMON_MESSAGES = {
   TYPO_HINT: 'có thể bạn định gõ',
   // Trạng thái ban đầu của resultBox khi vừa load trang (dùng cho kiểm tra tiền điều kiện)
   // Wording trong source repo (index.html) từ commit 5fcf819 "backcode".
-  INITIAL: 'Chưa kiểm tra. Hãy nhập email rồi click Kiểm tra.',
-  // CÙNG câu hướng dẫn nhưng wording của bản deploy đang chạy (SUT thật = Netlify).
-  // Bản deploy hiện tại vẫn là nội dung của commit d7785d5 → dùng "bấm" thay vì "click".
-  INITIAL_DEPLOYED: 'Chưa kiểm tra. Hãy nhập email rồi bấm Kiểm tra.',
-  /**
-   * Regex neo 2 đầu cho message ban đầu của #resultBox.
-   * Chấp nhận cả 2 wording đã tồn tại trong lịch sử ("bấm" ở bản deploy, "click" ở repo hiện tại)
-   * để precondition không phụ thuộc vào 1 từ ngữ, NHƯNG vẫn fail nếu app đổi cấu trúc câu,
-   * render rỗng, hay render message của một lần kiểm tra.
-   */
-  INITIAL_PATTERN: /^Chưa kiểm tra\. Hãy nhập email rồi (?:bấm|click) Kiểm tra\.$/,
+    // Trạng thái ban đầu của resultBox khi vừa load trang (dùng cho kiểm tra tiền điều kiện)
+  INITIAL: 'Chưa kiểm tra. Hãy nhập email rồi bấm Kiểm tra.',
 } as const;
 
 export class CheckMailPage {
@@ -192,16 +183,13 @@ export class CheckMailPage {
   /**
    * Verify trạng thái ban đầu (tiền điều kiện): input trống, chưa có message kết quả,
    * "Lịch sử kiểm tra" trống.
-   *
-   * Fix theo CI run 50279244729 (commit ba77943): trước đây assert tuyệt đối
-   * "…rồi click Kiểm tra." trong khi SUT (bản deploy Netlify) render "…rồi bấm Kiểm tra.".
    * Nay dùng regex neo 2 đầu chấp nhận cả 2 wording đã có trong lịch sử repo,
    * mọi sai lệch khác (câu khác / rỗng / message kết quả) vẫn fail.
    */
   async expectInitialState(): Promise<void> {
     await expect(this.locators.emailInput).toHaveValue('');
     await expect(this.locators.resultBox).toHaveClass(RESULT_CLASSES.NEUTRAL);
-    await expect(this.locators.resultBox).toHaveText(COMMON_MESSAGES.INITIAL_PATTERN);
+    await expect(this.locators.resultBox).toHaveText(COMMON_MESSAGES.INITIAL);
     await expect(this.locators.historyItem).toHaveCount(0);
   }
 }
