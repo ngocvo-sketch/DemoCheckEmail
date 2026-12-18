@@ -14,9 +14,12 @@ export const COMMON_MESSAGES = {
   CLEARED: 'Đã xóa nội dung',
   TYPO_HINT: 'có thể bạn định gõ',
   // Trạng thái ban đầu của resultBox khi vừa load trang (dùng cho kiểm tra tiền điều kiện)
-  // Wording trong source repo (index.html) từ commit 5fcf819 "backcode".
-    // Trạng thái ban đầu của resultBox khi vừa load trang (dùng cho kiểm tra tiền điều kiện)
   INITIAL: 'Chưa kiểm tra. Hãy nhập email rồi bấm Kiểm tra.',
+  // Câu hướng dẫn ban đầu đã từng xuất hiện với 2 wording khác nhau trong lịch sử repo:
+  // - "bấm Kiểm tra"  (index.html bản backcode, commit 5fcf819)
+  // - "click Kiểm tra" (index.html hiện tại / bản deploy Netlify)
+  // => dùng regex neo 2 đầu để chấp nhận cả 2; mọi sai lệch khác (câu khác / rỗng) vẫn fail.
+  INITIAL_PATTERN: /^Chưa kiểm tra\.\s*Hãy nhập email rồi (?:bấm|click)(?: nút)? Kiểm tra\.$/,
 } as const;
 
 export class CheckMailPage {
@@ -43,6 +46,15 @@ export class CheckMailPage {
   /** Click the "Kiểm tra" (Submit) button */
   async clickCheck(): Promise<void> {
     await this.locators.btnSubmit.click();
+  }
+
+  /**
+   * Nhấn phím Enter khi con trỏ đang ở ô nhập email (KHÔNG click nút "Kiểm tra").
+   * Ô nhập nằm trong <form id="checkForm"> nên Enter sẽ fire form submit,
+   * app xử lý y như khi click #btnSubmit (button type="submit").
+   */
+  async pressEnter(): Promise<void> {
+    await this.locators.emailInput.press('Enter');
   }
 
   /** Click the "Xóa" (Clear) button */
@@ -183,13 +195,13 @@ export class CheckMailPage {
   /**
    * Verify trạng thái ban đầu (tiền điều kiện): input trống, chưa có message kết quả,
    * "Lịch sử kiểm tra" trống.
-   * Nay dùng regex neo 2 đầu chấp nhận cả 2 wording đã có trong lịch sử repo,
+   * Nay dùng regex neo 2 đầu chấp nhận cả 2 wording của câu hướng dẫn (bấm|click),
    * mọi sai lệch khác (câu khác / rỗng / message kết quả) vẫn fail.
    */
   async expectInitialState(): Promise<void> {
     await expect(this.locators.emailInput).toHaveValue('');
     await expect(this.locators.resultBox).toHaveClass(RESULT_CLASSES.NEUTRAL);
-    await expect(this.locators.resultBox).toHaveText(COMMON_MESSAGES.INITIAL);
+    await expect(this.locators.resultBox).toHaveText(COMMON_MESSAGES.INITIAL_PATTERN);
     await expect(this.locators.historyItem).toHaveCount(0);
   }
 }
