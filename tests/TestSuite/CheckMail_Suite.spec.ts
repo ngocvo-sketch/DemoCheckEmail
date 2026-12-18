@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { CheckMailPage, baseURL } from '../Pages/CheckMail';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -10,6 +10,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const dataPath = path.resolve(__dirname, '../Data/CheckMail_Data.yaml');
 const testData = yaml.parse(fs.readFileSync(dataPath, 'utf8')).testData;
+
+// Text placeholder cho "Lịch sử kiểm tra" rỗng (dùng cho assertion phủ định ở TC_08)
+const HISTORY_EMPTY_TEXT = 'Chưa có lịch sử kiểm tra';
 
 test.describe('Test Suite: Check Mail', () => {
   let checkMailPage: CheckMailPage;
@@ -76,5 +79,34 @@ test.describe('Test Suite: Check Mail', () => {
 
     await checkMailPage.clearForm();
     await checkMailPage.expectCleared(expected.afterClear);
+  });
+
+  // ===== TC_08 [TC-CHK-04]: Valid email with plus alias in local part (assertion tuyệt đối) =====
+  test('TC_08 [TC-CHK-04] - Valid email with plus alias in local part "nguyen.van+a@abc.com"', async () => {
+    const tc = testData.TC_08;
+    const { email, expected } = tc;
+
+    // Tiền điều kiện: trang fresh load, input trống, chưa có message kết quả, lịch sử rỗng
+    await checkMailPage.expectInitialState();
+
+    // Steps: fill email -> click "Kiểm tra"
+    await checkMailPage.checkEmail(email);
+
+    // #resultBox phải có class "result ok" + message khớp TUYỆT ĐỐI
+    // (gồm cả prefix "Thành công:" và cặp nháy đơn quanh email)
+    await checkMailPage.expectResultMessageExact({
+      resultClass: expected.resultClass,
+      message: expected.message,
+    });
+
+    // Kiểm chứng lại bằng regex neo 2 đầu (escape '.' và '+') để tránh pass giả
+    await checkMailPage.expectResultMessageMatches(new RegExp(expected.messagePattern));
+
+    // Lịch sử: đúng 1 entry, email khớp tuyệt đối + nhãn "Hợp lệ"
+    await checkMailPage.expectHistoryCount(expected.historyCount);
+    await checkMailPage.expectHistoryEntry(email, expected.historyStatus);
+
+    // Đã có lịch sử thì không còn trạng thái rỗng "Chưa có lịch sử kiểm tra"
+    await expect(checkMailPage.locators.historyBox).not.toContainText(HISTORY_EMPTY_TEXT);
   });
 });
