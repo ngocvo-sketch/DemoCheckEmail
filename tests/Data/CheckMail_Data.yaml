@@ -50,3 +50,19 @@ testData:
         inputValue: ""
         resultClass: "result neutral"
         message: "Đã xóa nội dung"
+
+  # Trace: TC_002 - Email hợp lệ có dấu '+' ở local part (P0)
+  # expected.historyCount / messagePattern / messageSubstring là field bổ sung phục vụ assertion chặt
+  TC_07:
+    email: "a+b@gmail.com"
+    description: "Email hợp lệ có dấu + ở local part"
+    expected:
+      resultClass: "result ok"
+      # Message đầy đủ app render (gồm prefix trạng thái theo convention repo TC_01/TC_05)
+      message: "Thành công: Email 'a+b@gmail.com' hợp lệ!"
+      # Đúng phần chuỗi mà test case TC_002 yêu cầu hiển thị
+      messageSubstring: "Email 'a+b@gmail.com' hợp lệ!"
+      # Regex neo 2 đầu, escape '+' và '.' để tránh pass giả
+      messagePattern: "^Thành công: Email 'a\\+b@gmail\\.com' hợp lệ!$"
+      historyStatus: "Hợp lệ"
+      historyCount: 1

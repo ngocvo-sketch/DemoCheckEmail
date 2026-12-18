@@ -13,6 +13,8 @@ export function createLocators(page: Page) {
     historyBox: page.locator('#historyBox'),
     checkForm: page.locator('#checkForm'),
     historyItem: page.locator('#historyBox li'),
+    // Phần text email bên trong mỗi entry lịch sử (<li><span>email</span><strong>status</strong></li>)
+    historyEmail: page.locator('#historyBox li span'),
     historyStatus: page.locator('#historyBox li strong'),
   };
 }
@@ -29,5 +31,6 @@ export const SELECTORS = {
   historyBox: '#historyBox',
   checkForm: '#checkForm',
   historyItem: '#historyBox li',
+  historyEmail: '#historyBox li span',
   historyStatus: '#historyBox li strong',
 } as const;

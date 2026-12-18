@@ -13,6 +13,8 @@ export const COMMON_MESSAGES = {
   EMPTY_ERROR: 'Lỗi: Bạn chưa nhập email!',
   CLEARED: 'Đã xóa nội dung',
   TYPO_HINT: 'có thể bạn định gõ',
+  // Trạng thái ban đầu của resultBox khi vừa load trang (dùng cho kiểm tra tiền điều kiện)
+  INITIAL: 'Chưa kiểm tra. Hãy nhập email rồi bấm Kiểm tra.',
 } as const;
 
 export class CheckMailPage {
@@ -85,6 +87,11 @@ export class CheckMailPage {
     return await this.locators.historyStatus.first().textContent() || '';
   }
 
+  /** Get number of entries in "Lịch sử kiểm tra" */
+  async getHistoryCount(): Promise<number> {
+    return await this.locators.historyItem.count();
+  }
+
   // ===== Assertions (nhận expected data từ test case) =====
 
   /** Verify result matches expected data */
@@ -131,6 +138,55 @@ export class CheckMailPage {
   /** Verify input retains value after check */
   async expectInputRetainsValue(email: string): Promise<void> {
     await expect(this.locators.emailInput).toHaveValue(email);
+  }
+
+  // ===== Assertions chặt hơn (strict - dùng cho test case cần exact match) =====
+
+  /**
+   * Verify message kết quả khớp TUYỆT ĐỐI (không chỉ chứa) + đúng class trạng thái.
+   * toHaveText của Playwright tự normalize khoảng trắng (trim + gộp space) trước khi so sánh.
+   */
+  async expectResultMessageExact(expected: { resultClass: string; message: string }): Promise<void> {
+    await expect(this.locators.resultBox).toHaveClass(expected.resultClass);
+    await expect(this.locators.resultBox).toHaveText(expected.message);
+  }
+
+  /**
+   * Verify message kết quả khớp TUYỆT ĐỐI theo regex (nên neo ^...$ và escape ký tự đặc biệt
+   * như '+' hoặc '.' để tránh pass giả).
+   */
+  async expectResultMessageMatches(pattern: RegExp): Promise<void> {
+    await expect(this.locators.resultBox).toHaveText(pattern);
+  }
+
+  /** Verify message kết quả có chứa chuỗi con mong đợi (dùng khi expected là 1 phần message) */
+  async expectResultContains(text: string): Promise<void> {
+    await expect(this.locators.resultBox).toContainText(text);
+  }
+
+  /** Verify "Lịch sử kiểm tra" có ĐÚNG số lượng entry mong đợi */
+  async expectHistoryCount(expectedCount: number): Promise<void> {
+    await expect(this.locators.historyItem).toHaveCount(expectedCount);
+  }
+
+  /**
+   * Verify entry lịch sử tại vị trí `index` (mặc định entry đầu tiên):
+   * text email khớp TUYỆT ĐỐI + status text khớp TUYỆT ĐỐI.
+   */
+  async expectHistoryEntry(email: string, expectedStatus: string, index = 0): Promise<void> {
+    await expect(this.locators.historyEmail.nth(index)).toHaveText(email);
+    await expect(this.locators.historyStatus.nth(index)).toHaveText(expectedStatus);
+  }
+
+  /**
+   * Verify trạng thái ban đầu (tiền điều kiện): input trống, chưa có message kết quả,
+   * "Lịch sử kiểm tra" trống.
+   */
+  async expectInitialState(): Promise<void> {
+    await expect(this.locators.emailInput).toHaveValue('');
+    await expect(this.locators.resultBox).toHaveClass(RESULT_CLASSES.NEUTRAL);
+    await expect(this.locators.resultBox).toHaveText(COMMON_MESSAGES.INITIAL);
+    await expect(this.locators.historyItem).toHaveCount(0);
   }
 }
 
