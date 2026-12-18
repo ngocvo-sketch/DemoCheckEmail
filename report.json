@@ -19,7 +19,7 @@
     "grepInvert": null,
     "maxFailures": 0,
     "metadata": {
-      "actualWorkers": 7
+      "actualWorkers": 2
     },
     "preserveOutput": "always",
     "projects": [
@@ -28,7 +28,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 7
+          "actualWorkers": 2
         },
         "id": "chromium",
         "name": "chromium",
@@ -48,7 +48,7 @@
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 7
+          "actualWorkers": 2
         },
         "name": "chromium",
         "testDir": "D:\\Data\\Demo\\DemoCheckEmail\\tests",
@@ -140,12 +140,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4488,
+                      "duration": 4775,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-18T11:10:52.953Z",
+                      "startTime": "2026-12-18T12:25:45.039Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -159,9 +159,11 @@
               "column": 3
             },
             {
-              "title": "TC_02 - Invalid email missing @",
+              "title": "TC_ENTER_02 (SMOKE-1 / TC-02) - Email hợp lệ \"test@gmail.com\" khi nhấn Enter",
               "ok": true,
-              "tags": [],
+              "tags": [
+                "gmail.com\""
+              ],
               "tests": [
                 {
                   "timeout": 30000,
@@ -174,12 +176,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 4482,
+                      "duration": 3774,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-18T11:10:53.001Z",
+                      "startTime": "2026-12-18T12:25:45.040Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -187,181 +189,9 @@
                   "status": "expected"
                 }
               ],
-              "id": "861b8821ba725e60f673-4103e2fb9129a7fe5708",
+              "id": "861b8821ba725e60f673-a37856255a841873e00b",
               "file": "TestSuite/CheckMail_Suite.spec.ts",
               "line": 36,
-              "column": 3
-            },
-            {
-              "title": "TC_03 - Invalid email with malformed domain",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": 2,
-                      "parallelIndex": 2,
-                      "status": "passed",
-                      "duration": 3364,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-12-18T11:10:52.987Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "861b8821ba725e60f673-3a6bddf5948ceb087d62",
-              "file": "TestSuite/CheckMail_Suite.spec.ts",
-              "line": 45,
-              "column": 3
-            },
-            {
-              "title": "TC_04 - Empty email shows error",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": 3,
-                      "parallelIndex": 3,
-                      "status": "passed",
-                      "duration": 4236,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-12-18T11:10:53.019Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "861b8821ba725e60f673-ff0ab92983526659057a",
-              "file": "TestSuite/CheckMail_Suite.spec.ts",
-              "line": 54,
-              "column": 3
-            },
-            {
-              "title": "TC_05 - Email with typo domain accepted as valid (simple regex)",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": 4,
-                      "parallelIndex": 4,
-                      "status": "passed",
-                      "duration": 3906,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-12-18T11:10:53.018Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "861b8821ba725e60f673-4435671077e618c304ce",
-              "file": "TestSuite/CheckMail_Suite.spec.ts",
-              "line": 63,
-              "column": 3
-            },
-            {
-              "title": "TC_06 - Clear button resets input and result",
-              "ok": true,
-              "tags": [],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": 5,
-                      "parallelIndex": 5,
-                      "status": "passed",
-                      "duration": 3415,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-12-18T11:10:53.045Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "861b8821ba725e60f673-c9b364c4b2845c749c7a",
-              "file": "TestSuite/CheckMail_Suite.spec.ts",
-              "line": 72,
-              "column": 3
-            },
-            {
-              "title": "TC_08 [TC-CHK-04] - Valid email with plus alias in local part \"nguyen.van+a@abc.com\"",
-              "ok": true,
-              "tags": [
-                "abc.com\""
-              ],
-              "tests": [
-                {
-                  "timeout": 30000,
-                  "annotations": [],
-                  "expectedStatus": "passed",
-                  "projectId": "chromium",
-                  "projectName": "chromium",
-                  "results": [
-                    {
-                      "workerIndex": 6,
-                      "parallelIndex": 6,
-                      "status": "passed",
-                      "duration": 4354,
-                      "errors": [],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 0,
-                      "startTime": "2026-12-18T11:10:53.062Z",
-                      "annotations": [],
-                      "attachments": []
-                    }
-                  ],
-                  "status": "expected"
-                }
-              ],
-              "id": "861b8821ba725e60f673-b2bad0401212c2e1cd7e",
-              "file": "TestSuite/CheckMail_Suite.spec.ts",
-              "line": 85,
               "column": 3
             }
           ]
@@ -371,9 +201,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-18T11:10:52.410Z",
-    "duration": 6324.992,
-    "expected": 7,
+    "startTime": "2026-12-18T12:25:44.557Z",
+    "duration": 5608.341,
+    "expected": 2,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

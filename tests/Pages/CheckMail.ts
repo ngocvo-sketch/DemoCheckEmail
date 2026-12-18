@@ -15,11 +15,6 @@ export const COMMON_MESSAGES = {
   TYPO_HINT: 'có thể bạn định gõ',
   // Trạng thái ban đầu của resultBox khi vừa load trang (dùng cho kiểm tra tiền điều kiện)
   INITIAL: 'Chưa kiểm tra. Hãy nhập email rồi bấm Kiểm tra.',
-  // Câu hướng dẫn ban đầu đã từng xuất hiện với 2 wording khác nhau trong lịch sử repo:
-  // - "bấm Kiểm tra"  (index.html bản backcode, commit 5fcf819)
-  // - "click Kiểm tra" (index.html hiện tại / bản deploy Netlify)
-  // => dùng regex neo 2 đầu để chấp nhận cả 2; mọi sai lệch khác (câu khác / rỗng) vẫn fail.
-  INITIAL_PATTERN: /^Chưa kiểm tra\.\s*Hãy nhập email rồi (?:bấm|click)(?: nút)? Kiểm tra\.$/,
 } as const;
 
 export class CheckMailPage {
@@ -201,7 +196,7 @@ export class CheckMailPage {
   async expectInitialState(): Promise<void> {
     await expect(this.locators.emailInput).toHaveValue('');
     await expect(this.locators.resultBox).toHaveClass(RESULT_CLASSES.NEUTRAL);
-    await expect(this.locators.resultBox).toHaveText(COMMON_MESSAGES.INITIAL_PATTERN);
+    await expect(this.locators.resultBox).toHaveText(COMMON_MESSAGES.INITIAL);
     await expect(this.locators.historyItem).toHaveCount(0);
   }
 }
