@@ -1,6 +1,6 @@
 # Email Validator Project
 
-Mini web project kiểm tra định dạng email khi bấm **Kiểm tra** (không validate khi đang gõ), có nút **Xóa**, **Xóa lịch sử** và đã sửa lỗi trùng sự kiện `submit`.
+Mini web project kiểm tra định dạng email khi bấm **Kiểm tra**, có nút **Xóa**, **Xóa lịch sử**.
 
 ## Cấu trúc thư mục
 - `index.html`
