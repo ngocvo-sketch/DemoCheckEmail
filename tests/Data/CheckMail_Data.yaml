@@ -66,3 +66,17 @@ testData:
       messagePattern: "^Thành công: Email 'a\\+b@gmail\\.com' hợp lệ!$"
       historyStatus: "Hợp lệ"
       historyCount: 1
+
+  # ===== TC-CHK-04: Email hợp lệ có alias dấu '+' trong local part (Functional / Positive nâng cao - High) =====
+  # expected.historyCount / messagePattern là field bổ sung phục vụ assertion chặt (khớp message tuyệt đối)
+  TC_08:
+    email: "nguyen.van+a@abc.com"
+    description: "Email hợp lệ có mail alias dấu + trong local part"
+    expected:
+      resultClass: "result ok"
+      # Message đầy đủ app render, gồm cả prefix "Thành công:" và cặp nháy đơn quanh email
+      message: "Thành công: Email 'nguyen.van+a@abc.com' hợp lệ!"
+      # Regex neo 2 đầu, escape '.' và '+' để tránh pass giả
+      messagePattern: "^Thành công: Email 'nguyen\\.van\\+a@abc\\.com' hợp lệ!$"
+      historyStatus: "Hợp lệ"
+      historyCount: 1
