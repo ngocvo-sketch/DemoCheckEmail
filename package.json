@@ -1,0 +1,27 @@
+{
+  "name": "democheckemail",
+  "version": "1.0.0",
+  "description": "Mini web project kiểm tra định dạng email khi bấm **Kiểm tra** (không validate khi đang gõ), có nút **Xóa** và lịch sử kiểm tra.",
+  "main": "index.js",
+  "scripts": {
+  "test": "npx playwright test tests/TestSuite/CheckMail_Suite.spec.ts",
+  "test:headed": "npx playwright test tests/TestSuite/CheckMail_Suite.spec.ts --headed",
+  "test:ui": "npx playwright test tests/TestSuite/CheckMail_Suite.spec.ts --ui",
+  "check:duplicates": "node .claude/skills/create-testcase/check-duplicate.js"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ngocvo-sketch/DemoCheckEmail.git"
+  },
+  "keywords": [],
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/ngocvo-sketch/DemoCheckEmail/issues"
+  },
+  "homepage": "https://github.com/ngocvo-sketch/DemoCheckEmail#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "yaml": "^2.5.1"
+  }
+}

@@ -1,0 +1,143 @@
+import { Page, expect } from '@playwright/test';
+import { createLocators, CheckMailLocators } from '../Location/CheckMail_Locators';
+import * as path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Expected result constants (shared - không phụ thuộc test case)
+export const RESULT_CLASSES = {
+  OK: 'result ok',
+  ERR: 'result err',
+  WARNING: 'result warning',
+  NEUTRAL: 'result neutral',
+} as const;
+
+export const COMMON_MESSAGES = {
+  EMPTY_ERROR: 'Lỗi: Bạn chưa nhập email!',
+  CLEARED: 'Đã xóa nội dung',
+  TYPO_HINT: 'có thể bạn định gõ',
+} as const;
+
+export class CheckMailPage {
+  readonly page: Page;
+  readonly locators: CheckMailLocators;
+
+  constructor(page: Page) {
+    this.page = page;
+    this.locators = createLocators(page);
+  }
+
+  // ===== Actions =====
+
+  /** Navigate to the check mail page */
+  async goto(baseURL: string): Promise<void> {
+    await this.page.goto(baseURL);
+  }
+
+  /** Input email into the email field */
+  async inputEmail(email: string): Promise<void> {
+    await this.locators.emailInput.fill(email);
+  }
+
+  /** Click the "Kiểm tra" (Submit) button */
+  async clickCheck(): Promise<void> {
+    await this.locators.btnSubmit.click();
+  }
+
+  /** Click the "Xóa" (Clear) button */
+  async clickClear(): Promise<void> {
+    await this.locators.btnClear.click();
+  }
+
+  /** Input email and click Check in one step */
+  async checkEmail(email: string): Promise<void> {
+    await this.inputEmail(email);
+    await this.clickCheck();
+  }
+
+  /** Clear the form (click Clear button) */
+  async clearForm(): Promise<void> {
+    await this.clickClear();
+  }
+
+  // ===== Getters =====
+
+  /** Get current email input value */
+  async getInputValue(): Promise<string> {
+    return await this.locators.emailInput.inputValue();
+  }
+
+  /** Get result box text content */
+  async getResultText(): Promise<string> {
+    return await this.locators.resultBox.textContent() || '';
+  }
+
+  /** Get result box class */
+  async getResultClass(): Promise<string> {
+    return await this.locators.resultBox.getAttribute('class') || '';
+  }
+
+  /** Get first history item email */
+  async getFirstHistoryEmail(): Promise<string> {
+    const text = await this.locators.historyItem.first().textContent() || '';
+    return text.split(' ')[0];
+  }
+
+  /** Get first history item status */
+  async getFirstHistoryStatus(): Promise<string> {
+    return await this.locators.historyStatus.first().textContent() || '';
+  }
+
+  // ===== Assertions (nhận expected data từ test case) =====
+
+  /** Verify result matches expected data */
+  async expectResult(expected: { resultClass: string; message: string }): Promise<void> {
+    await expect(this.locators.resultBox).toHaveClass(expected.resultClass);
+    await expect(this.locators.resultBox).toContainText(expected.message);
+  }
+
+  /** Verify result shows format error (dùng expected từ data) */
+  async expectFormatError(expected: { resultClass: string; message: string }): Promise<void> {
+    await this.expectResult(expected);
+  }
+
+  /** Verify result shows empty email error */
+  async expectEmptyError(expected: { resultClass: string; message: string }): Promise<void> {
+    await this.expectResult(expected);
+  }
+
+  /** Verify result shows success (dùng expected từ data) */
+  async expectSuccess(expected: { resultClass: string; message: string }): Promise<void> {
+    await this.expectResult(expected);
+  }
+
+  /** Verify result shows warning (typo domain) */
+  async expectWarning(expected: { resultClass: string; message: string }): Promise<void> {
+    await this.expectResult(expected);
+  }
+
+  /** Verify form is cleared (neutral state) */
+  async expectCleared(expected: { inputValue: string; resultClass: string; message: string }): Promise<void> {
+    await expect(this.locators.emailInput).toHaveValue(expected.inputValue);
+    await expect(this.locators.resultBox).toHaveClass(expected.resultClass);
+    await expect(this.locators.resultBox).toContainText(expected.message);
+  }
+
+  /** Verify history shows email with expected status */
+  async expectHistory(email: string, expectedStatus: string | null): Promise<void> {
+    if (expectedStatus) {
+      await expect(this.locators.historyItem.first()).toContainText(email);
+      await expect(this.locators.historyStatus.first()).toHaveText(expectedStatus);
+    }
+  }
+
+  /** Verify input retains value after check */
+  async expectInputRetainsValue(email: string): Promise<void> {
+    await expect(this.locators.emailInput).toHaveValue(email);
+  }
+}
+
+// Export baseURL for convenience
+export const baseURL = 'file://' + path.resolve(__dirname, '../../index.html');

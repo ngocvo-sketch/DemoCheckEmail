@@ -1,0 +1,52 @@
+# Test Data cho Test Suite Check Mail
+# Chứa input data và expected results cho từng test case
+
+testData:
+  TC_01:
+    email: "test@gmail.com"
+    description: "Email cơ bản hợp lệ"
+    expected:
+      resultClass: "result ok"
+      message: "Thành công: Email 'test@gmail.com' hợp lệ!"
+      historyStatus: "Hợp lệ"
+
+  TC_02:
+    email: "testgmail.com"
+    description: "Thiếu ký tự @"
+    expected:
+      resultClass: "result err"
+      message: "Lỗi: Email 'testgmail.com' chưa đúng định dạng!"
+      historyStatus: "Sai định dạng"
+
+  TC_03:
+    email: "test@gm@il.com"
+    description: "Domain sai định dạng (nhiều @)"
+    expected:
+      resultClass: "result err"
+      message: "Lỗi: Email 'test@gm@il.com' chưa đúng định dạng!"
+      historyStatus: "Sai định dạng"
+
+  TC_04:
+    email: ""
+    description: "Email rỗng"
+    expected:
+      resultClass: "result err"
+      message: "Lỗi: Bạn chưa nhập email!"
+      historyStatus: null
+
+  TC_05:
+    email: "test@gmial.com"
+    description: "Domain bị gõ nhầm (typo)"
+    expected:
+      resultClass: "result ok"
+      message: "Thành công: Email 'test@gmial.com' hợp lệ!"
+      historyStatus: "Hợp lệ"
+
+  TC_06:
+    email: "test@gmail.com"
+    description: "Clear button test"
+    expected:
+      afterClear:
+        inputValue: ""
+        resultClass: "result neutral"
+        message: "Đã xóa nội dung"
