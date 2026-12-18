@@ -1,0 +1,145 @@
+name: Publish CI Result to Issue
+
+on:
+  workflow_run:
+    workflows: ["Playwright Test Branches"]
+    types: [completed]
+
+permissions:
+  actions: read
+  issues: write
+  contents: read
+
+jobs:
+  publish-result:
+    if: >-
+      github.event.workflow_run.head_branch != '' &&
+      startsWith(github.event.workflow_run.head_branch, 'test/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+
+      - name: Download Playwright artifact for head_sha
+        id: download_artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: playwright-report-${{ github.event.workflow_run.head_sha }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ./ci-artifact
+
+      - name: Build compact CI payload from report.json
+        id: build_payload
+        env:
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          node - <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          function findReportJson(dir) {
+            if (!fs.existsSync(dir)) return null;
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                const found = findReportJson(full);
+                if (found) return found;
+              } else if (entry.name === 'report.json') {
+                return full;
+              }
+            }
+            return null;
+          }
+
+          const reportPath = findReportJson('./ci-artifact');
+          const failures = [];
+          let totalSpecs = 0;
+          let passedSpecs = 0;
+
+          if (reportPath) {
+            const data = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+            const walkSuites = (suites = []) => {
+              for (const s of suites) {
+                for (const spec of s.specs || []) {
+                  totalSpecs += 1;
+                  const last = (spec.tests || []).flatMap((t) => t.results || []).at(-1);
+                  if (!last || last.status === 'passed') {
+                    passedSpecs += 1;
+                  } else if (last.status === 'failed' || last.status === 'timedOut') {
+                    failures.push({
+                      file: spec.file,
+                      title: spec.title,
+                      status: last.status,
+                      error: (last.error?.message || '')
+                        .split('\n')
+                        .slice(0, 4)
+                        .join(' | '),
+                    });
+                  }
+                }
+                walkSuites(s.suites);
+              }
+            };
+            walkSuites(data.suites);
+          }
+
+          const payload = {
+            source: 'github_workflow_run_issue_relay',
+            branch_name: process.env.BRANCH,
+            commit_sha: process.env.SHA,
+            run_id: Number(process.env.RUN_ID),
+            run_url: process.env.RUN_URL,
+            status: 'completed',
+            conclusion: process.env.CONCLUSION,
+            artifact_found: Boolean(reportPath),
+            summary: {
+              total_specs: totalSpecs,
+              passed_specs: passedSpecs,
+              failed_specs: failures.length,
+            },
+            failures: failures.slice(0, 15),
+          };
+
+          fs.writeFileSync('./ci-payload.json', JSON.stringify(payload, null, 2));
+          EOF
+
+      - name: Post CI payload comment to matching Issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          TICKET=$(echo "$BRANCH" | sed -E 's|^test/([A-Za-z0-9]+-[A-Za-z0-9]+).*|\1|')
+          ISSUE_NUM=$(gh api -X GET "search/issues?q=repo:${REPO}+is:issue+${TICKET}" --jq '.items[0].number // empty')
+
+          if [ -z "$ISSUE_NUM" ]; then
+            echo "No matching Issue found for ticket '${TICKET}' (branch '${BRANCH}'). Skipping comment."
+            exit 0
+          fi
+
+          SHORT_SHA="${SHA:0:7}"
+          PAYLOAD_JSON=$(cat ./ci-payload.json)
+
+          gh issue comment "$ISSUE_NUM" --repo "$REPO" --body "$(cat <<EOF
+          <!-- CI_RESULT branch=${BRANCH} sha=${SHA} run_id=${RUN_ID} -->
+          ### CI Result for \`${SHORT_SHA}\` (\`${CONCLUSION}\`)
+          - Branch: \`${BRANCH}\`
+          - Run: ${RUN_URL}
+
+          \`\`\`json
+          ${PAYLOAD_JSON}
+          \`\`\`
+          EOF
+          )"

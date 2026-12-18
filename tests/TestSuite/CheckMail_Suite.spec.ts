@@ -77,4 +77,30 @@ test.describe('Test Suite: Check Mail', () => {
     await checkMailPage.clearForm();
     await checkMailPage.expectCleared(expected.afterClear);
   });
+
+  // ===== TC_07 [TC_002]: Valid email with plus sign in local part =====
+  test('TC_07 [TC_002] - Valid email with plus sign in local part "a+b@gmail.com"', async () => {
+    const tc = testData.TC_07;
+    const { email, expected } = tc;
+
+    // Tiền điều kiện: input trống, chưa có message kết quả, "Lịch sử kiểm tra" trống
+    await checkMailPage.expectInitialState();
+
+    await checkMailPage.checkEmail(email);
+
+    // (1) Message hiển thị đúng + trạng thái Thành công (class "result ok")
+    //     Assert KHỚP TUYỆT ĐỐI (toHaveText), không dùng toContainText để tránh pass giả
+    await checkMailPage.expectResultMessageExact({
+      resultClass: expected.resultClass,
+      message: expected.message,
+    });
+    //     Hardening: regex neo ^...$ + escape '+' và '.' → sai 1 ký tự là fail
+    await checkMailPage.expectResultMessageMatches(new RegExp(expected.messagePattern));
+    //     Đúng phần chuỗi mà test case yêu cầu: Email 'a+b@gmail.com' hợp lệ!
+    await checkMailPage.expectResultContains(expected.messageSubstring);
+
+    // (2) "Lịch sử kiểm tra" có ĐÚNG 1 entry: nội dung a+b@gmail.com + status "Hợp lệ"
+    await checkMailPage.expectHistoryCount(expected.historyCount);
+    await checkMailPage.expectHistoryEntry(email, expected.historyStatus);
+  });
 });

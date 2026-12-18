@@ -4,31 +4,22 @@ on:
   push:
     branches:
       - "test/**"
-  pull_request:
-    branches:
-      - main
-
-concurrency:
-  group: pw-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   playwright:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - name: Checkout exact SHA
+      - name: Checkout branch
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
@@ -37,25 +28,25 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
-        env:
-          BASE_URL: ${{ vars.TEST_BASE_URL }}
-          TEST_USER: ${{ secrets.TEST_USER }}
-          TEST_PASS: ${{ secrets.TEST_PASS }}
-        run: npx playwright test --reporter=list,json
+        id: run_tests
         continue-on-error: true
-        id: pw_run
+        env:
+          CI: "true"
+          BASE_URL: ${{ vars.TEST_BASE_URL }}
+        run: npx playwright test
 
-      - name: Upload artifacts
+      - name: Upload Playwright artifact keyed by commit_sha
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ github.sha }}
           path: |
-            test-results/
-            playwright-report/
             report.json
-          retention-days: 7
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14
 
-      - name: Fail if tests failed
-        if: steps.pw_run.outcome == 'failure'
+      - name: Fail job if Playwright failed
+        if: steps.run_tests.outcome == 'failure'
         run: exit 1
