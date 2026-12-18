@@ -80,3 +80,15 @@ testData:
       messagePattern: "^Thành công: Email 'nguyen\\.van\\+a@abc\\.com' hợp lệ!$"
       historyStatus: "Hợp lệ"
       historyCount: 1
+
+  # ===== TC-02 (SMOKE-1): Email hợp lệ nhưng submit bằng phím ENTER (không click nút) - P1 =====
+  TC_ENTER_02:
+    email: "test@gmail.com"
+    description: "Email hợp lệ, nhấn Enter tại ô nhập (không click nút Kiểm tra)"
+    expected:
+      resultClass: "result ok"
+      message: "Thành công: Email 'test@gmail.com' hợp lệ!"
+      messageSubstring: "Email 'test@gmail.com' hợp lệ!"
+      historyStatus: "Hợp lệ"
+      historyCount: 1
+      inputValue: "test@gmail.com"
