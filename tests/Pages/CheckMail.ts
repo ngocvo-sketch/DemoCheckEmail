@@ -14,7 +14,7 @@ export const COMMON_MESSAGES = {
   CLEARED: 'Đã xóa nội dung',
   TYPO_HINT: 'có thể bạn định gõ',
   // Trạng thái ban đầu của resultBox khi vừa load trang (dùng cho kiểm tra tiền điều kiện)
-  INITIAL: 'Chưa kiểm tra. Hãy nhập email rồi bấm Kiểm tra.',
+  INITIAL: 'Chưa kiểm tra. Hãy nhập email rồi click Kiểm tra.',
 } as const;
 
 export class CheckMailPage {

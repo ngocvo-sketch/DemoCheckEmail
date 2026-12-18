@@ -1,7 +1,7 @@
 {
   "name": "democheckemail",
   "version": "1.0.0",
-  "description": "Mini web project kiểm tra định dạng email khi bấm **Kiểm tra** (không validate khi đang gõ), có nút **Xóa** và lịch sử kiểm tra.",
+  "description": "Mini web project kiểm tra định dạng email khi click **Kiểm tra** (không validate khi đang gõ), có nút **Xóa** và lịch sử kiểm tra.",
   "main": "index.js",
   "scripts": {
   "test": "npx playwright test tests/TestSuite/CheckMail_Suite.spec.ts",
