@@ -92,8 +92,29 @@ button {
   border: 1px solid #fca5a5;
 }
 
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.history-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.btn-link {
+  padding: 0;
+  background: transparent;
+  color: #64748b;
+  font-size: 12.5px;
+  text-decoration: underline;
+}
+
 .history {
-  margin: 16px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }

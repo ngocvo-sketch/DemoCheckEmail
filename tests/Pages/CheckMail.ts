@@ -1,10 +1,5 @@
 import { Page, expect } from '@playwright/test';
 import { createLocators, CheckMailLocators } from '../Location/CheckMail_Locators';
-import * as path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // Expected result constants (shared - không phụ thuộc test case)
 export const RESULT_CLASSES = {
@@ -139,5 +134,5 @@ export class CheckMailPage {
   }
 }
 
-// Export baseURL for convenience
-export const baseURL = 'file://' + path.resolve(__dirname, '../../index.html');
+// Export baseURL for convenience - Netlify deployed URL
+export const baseURL = 'https://lambent-concha-2ed5d4.netlify.app';

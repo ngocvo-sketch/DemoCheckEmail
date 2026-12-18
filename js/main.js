@@ -2,8 +2,14 @@
   var form = document.getElementById("checkForm");
   var input = document.getElementById("emailInput");
   var btnClear = document.getElementById("btnClear");
+  var btnClearHistory = document.getElementById("btnClearHistory");
   var resultBox = document.getElementById("resultBox");
   var historyBox = document.getElementById("historyBox");
+
+  if (!form || form.dataset.bound === "true") {
+    return;
+  }
+  form.dataset.bound = "true";
 
   var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -36,18 +42,17 @@
     if (val === "") {
       showResult("err", "Lỗi: Bạn chưa nhập email!");
       input.focus();
-      return false;
+      return;
     }
 
     if (!emailRegex.test(val)) {
       showResult("err", "Lỗi: Email '" + val + "' chưa đúng định dạng!");
       addHistory(val, false);
-      return false;
+      return;
     }
 
     showResult("ok", "Thành công: Email '" + val + "' hợp lệ!");
     addHistory(val, true);
-    return false;
   }
 
   function runClear() {
@@ -56,12 +61,17 @@
     input.focus();
   }
 
-  if (btnClear) {
-    btnClear.onclick = runClear;
+  function runClearHistory() {
+    historyBox.innerHTML = "";
   }
 
-  if (form) {
-    form.onsubmit = runCheck;
-    form.addEventListener("submit", runCheck);
+  form.addEventListener("submit", runCheck);
+
+  if (btnClear) {
+    btnClear.addEventListener("click", runClear);
+  }
+
+  if (btnClearHistory) {
+    btnClearHistory.addEventListener("click", runClearHistory);
   }
 })();

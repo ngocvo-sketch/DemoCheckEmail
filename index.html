@@ -9,9 +9,9 @@
 <body>
   <main class="box">
     <h1>Kiểm Tra Định Dạng Email</h1>
-    <p class="desc">Nhập email (không tự kiểm tra khi đang gõ), sau đó bấm <strong>Kiểm tra</strong> hoặc <strong>Xóa</strong>.</p>
+    <p class="desc">Nhập email, sau đó bấm <strong>Kiểm tra</strong> hoặc <strong>Xóa</strong>.</p>
 
-    <form id="checkForm" onsubmit="return false;">
+    <form id="checkForm" novalidate>
       <div class="row">
         <input type="text" id="emailInput" placeholder="ví dụ: test@gmail.com" autocomplete="off">
         <button type="button" id="btnClear">Xóa</button>
@@ -20,6 +20,11 @@
     </form>
 
     <div id="resultBox" class="result neutral">Chưa kiểm tra. Hãy nhập email rồi bấm Kiểm tra.</div>
+
+    <div class="history-header">
+      <span class="history-title">Lịch sử kiểm tra</span>
+      <button type="button" id="btnClearHistory" class="btn-link">Xóa lịch sử</button>
+    </div>
     <ul id="historyBox" class="history"></ul>
   </main>
 
