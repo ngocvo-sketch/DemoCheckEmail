@@ -92,3 +92,16 @@ testData:
       historyStatus: "Hợp lệ"
       historyCount: 1
       inputValue: "test@gmail.com"
+
+  # ===== TC_POS_04: Kiểm tra email chứa ký tự dấu cộng (+) và số =====
+  TC_POS_04:
+    email: "alex+filter123@domain.co"
+    description: "Email hợp lệ chứa ký tự dấu cộng (+) và số ở local part"
+    expected:
+      resultClass: "result ok"
+      message: "Thành công: Email 'alex+filter123@domain.co' hợp lệ!"
+      messageSubstring: "Email 'alex+filter123@domain.co' hợp lệ!"
+      messagePattern: "^Thành công: Email 'alex\\+filter123@domain\\.co' hợp lệ!$"
+      historyStatus: "Hợp lệ"
+      historyCount: 1
+      inputValue: "alex+filter123@domain.co"
