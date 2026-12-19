@@ -58,4 +58,31 @@ test.describe('Test Suite: Check Mail', () => {
     // --- KQ 3: ô nhập giữ nguyên giá trị ---
     await checkMailPage.expectInputRetainsValue(expected.inputValue);
   });
+
+  // ===== TC_POS_04: Kiểm tra email chứa ký tự dấu cộng (+) và số (alex+filter123@domain.co) =====
+  test('TC_POS_04 - Kiểm tra email chứa ký tự dấu cộng (+) và số (alex+filter123@domain.co)', async () => {
+    const tc = testData.TC_POS_04;
+    const { email, expected } = tc;
+
+    // --- Tiền điều kiện: trang mới, input rỗng, kết quả neutral, lịch sử rỗng ---
+    await checkMailPage.expectInitialState();
+
+    // --- Bước 1: Nhập email hợp lệ có dấu '+' và số ---
+    await checkMailPage.inputEmail(email);
+    await checkMailPage.expectInputRetainsValue(email);
+
+    // --- Bước 2: Click nút "Kiểm tra" ---
+    await checkMailPage.clickCheck();
+
+    // --- KQ 1: Hiển thị thông báo thành công và class tương ứng ---
+    await checkMailPage.expectResult(expected);
+    await checkMailPage.expectResultContains(expected.messageSubstring);
+
+    // --- KQ 2: Lịch sử ghi nhận đúng 1 entry hợp lệ ---
+    await checkMailPage.expectHistoryCount(expected.historyCount);
+    await checkMailPage.expectHistoryEntry(email, expected.historyStatus, 0);
+
+    // --- KQ 3: Ô nhập giữ nguyên giá trị ---
+    await checkMailPage.expectInputRetainsValue(expected.inputValue);
+  });
 });
